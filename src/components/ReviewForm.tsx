@@ -1,0 +1,191 @@
+import { type SubmitEvent, useState } from "react";
+import type { Enrollment } from "../../types/Enrollment.ts";
+import { useLanguage } from "../contexts/LanguageContext.ts";
+import { isPlural, type TranslationKey } from "../i18n/index.ts";
+import { submitReview } from "../services/enrollments.ts";
+import Loader from "./Loader.tsx";
+
+interface ReviewFormProps {
+  enrollmentId: number;
+  initialFeedback?: string;
+  initialStars?: number;
+  onSubmitted?: (enrollment: Enrollment) => void;
+}
+
+interface StarRatingFieldProps {
+  nbStars: number;
+  onSelect: (star: number) => void;
+}
+
+const STARS = [1, 2, 3, 4, 5];
+
+function getSubmitLabelKey(
+  isSubmitting: boolean,
+  isEditing: boolean,
+): TranslationKey {
+  if (isSubmitting) {
+    return "common.saving";
+  }
+
+  return isEditing ? "review.update" : "review.publish";
+}
+
+function validateReview(
+  nbStars: number,
+  feedback: string,
+): TranslationKey | null {
+  if (nbStars < 1 || nbStars > 5) {
+    return "review.errorStarsRange";
+  }
+
+  if (!feedback.trim()) {
+    return "review.errorCommentRequired";
+  }
+
+  return null;
+}
+
+function StarRatingField({ nbStars, onSelect }: StarRatingFieldProps) {
+  const { locale, translate } = useLanguage(),
+    [hoveredStar, setHoveredStar] = useState<number>(0),
+    activeStars = hoveredStar > 0 ? hoveredStar : nbStars;
+
+  return (
+    <div className="review-stars-field">
+      <span id="review-stars-label" className="review-form-label">
+        {translate("review.ratingLabel")}
+      </span>
+      <div
+        className="review-stars"
+        role="radiogroup"
+        aria-labelledby="review-stars-label"
+        onMouseLeave={() => {
+          setHoveredStar(0);
+        }}
+      >
+        {STARS.map((star) => (
+          <button
+            key={star}
+            type="button"
+            role="radio"
+            aria-checked={nbStars === star}
+            aria-label={translate(
+              isPlural(star, locale)
+                ? "review.starLabelPlural"
+                : "review.starLabel",
+              { count: star },
+            )}
+            className={`review-star${star <= activeStars ? " review-star-active" : ""}`}
+            onClick={() => {
+              onSelect(star);
+            }}
+            onMouseEnter={() => {
+              setHoveredStar(star);
+            }}
+          >
+            <i className="bi bi-star-fill" aria-hidden="true"></i>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function ReviewForm({
+  enrollmentId,
+  initialFeedback = "",
+  initialStars = 0,
+  onSubmitted,
+}: ReviewFormProps) {
+  const { translate } = useLanguage(),
+    [nbStars, setNbStars] = useState<number>(initialStars),
+    [feedback, setFeedback] = useState<string>(initialFeedback),
+    [error, setError] = useState<string | null>(null),
+    [success, setSuccess] = useState<string | null>(null),
+    [isSubmitting, setIsSubmitting] = useState<boolean>(false),
+    [isEditing, setIsEditing] = useState<boolean>(
+      initialStars > 0 || initialFeedback.trim().length > 0,
+    );
+
+  function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    const validationErrorKey = validateReview(nbStars, feedback);
+
+    setError(validationErrorKey ? translate(validationErrorKey) : null);
+    setSuccess(null);
+
+    if (validationErrorKey) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    submitReview(enrollmentId, nbStars, feedback)
+      .then((updated) => {
+        setIsEditing(true);
+        setSuccess(translate("review.success"));
+        onSubmitted?.(updated);
+      })
+      .catch((err: unknown) => {
+        setError(
+          err instanceof Error ? err.message : translate("review.errorSave"),
+        );
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
+  }
+
+  return (
+    <form className="review-form" onSubmit={handleSubmit}>
+      <h3 className="review-form-title">
+        {translate(isEditing ? "review.editTitle" : "review.createTitle")}
+      </h3>
+
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="alert alert-success" role="status">
+          {success}
+        </div>
+      )}
+
+      <StarRatingField nbStars={nbStars} onSelect={setNbStars} />
+
+      <div className="review-comment-field">
+        <label htmlFor="review-feedback" className="review-form-label">
+          {translate("review.commentLabel")}
+        </label>
+        <textarea
+          id="review-feedback"
+          className="review-textarea"
+          rows={3}
+          maxLength={1000}
+          placeholder={translate("review.commentPlaceholder")}
+          value={feedback}
+          onChange={(event) => {
+            setFeedback(event.target.value);
+          }}
+        />
+      </div>
+
+      <button
+        type="submit"
+        className="btn-app-primary review-submit"
+        disabled={isSubmitting}
+      >
+        <span className="btn-icon-wrapper">
+          {isSubmitting ? (
+            <Loader isSmall />
+          ) : (
+            <i className="bi bi-send-fill" aria-hidden="true"></i>
+          )}
+        </span>
+        <span>{translate(getSubmitLabelKey(isSubmitting, isEditing))}</span>
+      </button>
+    </form>
+  );
+}

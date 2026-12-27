@@ -1,0 +1,45 @@
+.registerview {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+.register-container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    max-width: 400px;
+    margin-top: 0;
+    padding: 1rem;
+}
+
+.register-container > h1 {
+    margin-bottom: 0.8rem;
+    text-align: center;
+}
+
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    width: 100%;
+}
+
+.register-form .form-submit {
+    display: flex;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.register-form .form-submit > .btn-app-primary {
+    display: flex;
+    flex: 1;
+}
+
+.field-error {
+    color: #e74c3c !important;
+}

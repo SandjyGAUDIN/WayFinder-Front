@@ -1,0 +1,89 @@
+.notificationsview {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+}
+
+.notifications-header {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.notifications-header h1 {
+    margin: 0;
+}
+
+.notifications-empty {
+    color: #6c757d;
+    text-align: center;
+}
+
+.notifications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.notification-item {
+    padding: 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.notification-header {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.notification-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.notification-delete {
+    cursor: pointer;
+
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: 50%;
+
+    color: #fff;
+
+    background: #ff3c3c;
+}
+
+.notification-description {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 0.9rem;
+}
+
+.notification-date {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.notification-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #198754;
+}
+
+.notification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
